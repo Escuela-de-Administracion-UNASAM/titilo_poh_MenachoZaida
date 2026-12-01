@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tituladora POH | Espacio de investigación</title>
+<style>
+:root{
+  --n:#51465f;
+  --n2:#756783;
+  --c:#9b8bb8;
+  --c-soft:#f0ebf7;
+  --g:#c99aaa;
+  --g-soft:#fbf0f3;
+  --bg:#faf7f8;
+  --card:#fffdfd;
+  --ln:#eadfe6;
+  --mut:#827785;
+  --ok:#527c68;
+  --err:#b46c79;
+  --sh:0 8px 24px rgba(92,72,91,.07);
+  --lav:#eee8f5;
+  --sage:#eaf1eb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--n);
+  background:linear-gradient(135deg,#fbf8fa 0%,#f7f5fa 48%,#f8f7f2 100%);
+  display:grid;
+  grid-template-columns:278px minmax(0,1fr);
+  min-height:100vh;
+}
+aside{
+  background:linear-gradient(180deg,#f1eaf4 0%,#f7eef1 58%,#f4f1f7 100%);
+  color:var(--n);
+  padding:25px 16px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:auto;
+  border-right:1px solid #e7dce8;
+  box-shadow:5px 0 24px rgba(91,73,92,.035);
+}
+aside h1{font:700 1.35rem/1.25 Georgia,serif;margin:0 8px 6px;color:#51465f;letter-spacing:.1px}
+aside h1 span{color:#b47e91}
+.sub-brand{font-size:.78rem;color:#827785;margin:0 8px 17px;line-height:1.5}
+.bar{height:8px;background:#e4dce9;border-radius:999px;margin:12px 8px 18px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#b99bc8,#d6a8b5);border-radius:999px;transition:width .3s ease}
+#nav{display:grid;gap:5px}
+#nav button{
+  display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  background:transparent;border:1px solid transparent;color:#716879;
+  padding:10px 11px;border-radius:12px;cursor:pointer;font:inherit;
+  font-size:.88rem;transition:background .18s,color .18s,border .18s;
+}
+#nav button:hover{background:rgba(255,255,255,.72);color:var(--n);border-color:#eadfe8}
+#nav button.on{background:#fffdfd;color:#51465f;font-weight:650;border-color:#e8dce6;box-shadow:0 4px 12px rgba(91,73,92,.06)}
+#nav i{
+  flex:none;width:26px;height:26px;border-radius:9px;background:#e7deed;
+  color:#756783;display:grid;place-items:center;font-style:normal;font-size:.76rem;font-weight:700;
+}
+#nav button.on i{background:#d9c7df;color:#51465f}
+main{padding:28px clamp(18px,3vw,42px) 42px;min-width:0;display:flex;flex-direction:column;max-width:1600px;width:100%}
+.top{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background:rgba(255,253,253,.9);border:1px solid var(--ln);
+  border-radius:16px;padding:13px 16px;margin-bottom:10px;box-shadow:var(--sh);
+}
+.top input{flex:1;min-width:180px;margin-top:0}
+.warn{
+  font-size:.86rem;color:#817583;margin:2px 0 18px;padding:10px 13px;
+  background:#f4eff6;border:1px solid #e9dfed;border-radius:11px;
+}
+h2{font:700 clamp(1.45rem,2.3vw,1.8rem)/1.25 Georgia,serif;margin:8px 0 18px;color:#51465f}
+h3{margin:17px 0 7px;font-size:1.04rem;color:#665873}
+h4{color:#665873}
+.card{
+  background:var(--card);border:1px solid var(--ln);border-radius:16px;
+  padding:19px;margin:12px 0;box-shadow:var(--sh);
+}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-weight:650;font-size:.85rem;margin:7px 0;color:#65596d}
+input,select,textarea{
+  width:100%;padding:10px 12px;border:1px solid #e5d9e2;border-radius:10px;
+  font:inherit;background:#fff;color:var(--n);margin-top:5px;transition:border .18s,box-shadow .18s;
+}
+input::placeholder,textarea::placeholder{color:#b2a7b2}
+input:hover,select:hover,textarea:hover{border-color:#cdb9cf}
+textarea{min-height:82px;resize:vertical}
+.ck{display:flex;gap:9px;align-items:center}.ck input{width:auto;margin:0;accent-color:#a98bb5}
+.opt{
+  display:flex;gap:11px;align-items:flex-start;background:#fffdfd;
+  border:1px solid var(--ln);border-radius:13px;padding:13px 14px;margin:9px 0;
+  font-weight:400;cursor:pointer;transition:border .18s,background .18s;
+}
+.opt:hover{border-color:#cbb8d0;background:#fcf9fd}
+.opt input{width:auto;margin-top:5px;accent-color:#a98bb5}
+button.b,button.s{
+  border-radius:10px;padding:10px 16px;font:600 .88rem/1.2 "Segoe UI",system-ui,sans-serif;
+  cursor:pointer;margin:6px 8px 0 0;border:1px solid #756783;
+  transition:filter .15s,transform .1s,box-shadow .15s;
+}
+button.b{background:#756783;color:#fff;border-color:#756783;box-shadow:0 3px 9px rgba(117,103,131,.13)}
+button.s{background:#fff;color:#665873;border-color:#d9cbdc}
+button.g1{background:#c99aaa;border-color:#c99aaa;color:#fff}
+button.b:hover,button.s:hover{filter:brightness(1.04);box-shadow:0 4px 12px rgba(91,73,92,.1)}
+button:active{transform:scale(.99)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c6b2d2;outline-offset:2px}
+.why{font-size:.85rem;color:var(--mut);margin:6px 0;line-height:1.55}
+.fl{font-size:.85rem;color:#946b48;background:#fbf2e9;padding:7px 10px;border-radius:8px;margin-top:6px}
+.ok{color:var(--ok);font-weight:650;font-size:.88rem;margin-top:5px}
+.no{color:var(--err);font-weight:650;font-size:.88rem;margin-top:5px}
+.tw{overflow-x:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;background:#fffdfd;font-size:.88rem;border-radius:12px;overflow:hidden}
+th,td{border:1px solid var(--ln);padding:9px 10px;vertical-align:top;text-align:left}
+th{background:#eee8f2;color:#5b5065;font-weight:700}
+td textarea{min-height:65px;margin:0}
+#toast{
+  position:fixed;bottom:20px;right:20px;background:#665873;color:#fff;
+  border-left:4px solid #c99aaa;padding:12px 17px;border-radius:11px;
+  display:none;font-size:.88rem;font-weight:600;z-index:80;
+  box-shadow:0 8px 24px rgba(81,70,95,.2);
+}
+.row{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end}
+.foot{margin-top:auto;padding-top:28px;font-size:.8rem;color:#948895;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.fade{animation:f .3s ease}
+@keyframes f{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.au{border-top:4px solid #b9a5c8;transition:.2s}
+.au:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(91,73,92,.1)}
+.au.sel{border-top-color:#c99aaa;background:#fffafb}
+.ini{width:46px;height:46px;border-radius:15px;background:#eee8f2;color:#756783;display:grid;place-items:center;font:700 1rem Georgia,serif}
+.tg{display:inline-block;background:#f0ebf5;color:#665873;font-weight:550;border-radius:20px;padding:4px 10px;font-size:.74rem;margin:3px 3px 2px 0}
+dialog{max-width:560px;width:92%;border:1px solid var(--ln);border-radius:18px;padding:24px;color:var(--n);box-shadow:0 16px 40px rgba(81,70,95,.22)}
+dialog::backdrop{background:rgba(81,70,95,.35);backdrop-filter:blur(3px)}
+.sm{display:grid;grid-template-columns:20px 125px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln);align-items:start}
+.dot{width:15px;height:15px;border-radius:50%;margin-top:4px}
+.dg{background:#7ca58b}.dy{background:#dfb76d}.dr{background:#c77f89}
+details summary{cursor:pointer;font-weight:650;color:#665873}
+a.b{background:#c99aaa!important;border-color:#c99aaa!important;color:white!important}
+@media(max-width:900px){
+  body{grid-template-columns:1fr}
+  aside{position:relative;height:auto;padding:18px 16px;border-right:0;border-bottom:1px solid #e7dce8}
+  aside h1{font-size:1.2rem}
+  #nav{display:flex;overflow-x:auto;gap:5px;padding:3px 0 7px;scrollbar-width:thin}
+  #nav button{white-space:nowrap;width:auto;flex:none;padding:8px 10px}
+  main{padding:18px 16px 32px}
+}
+@media(max-width:560px){
+  main{padding:14px 12px 28px}
+  .top{padding:11px}
+  .top input{min-width:100%}
+  .card{padding:14px;border-radius:13px}
+  .g{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .sm{grid-template-columns:18px 1fr}
+  .sm span:last-child{grid-column:2}
+  button.b,button.s{padding:10px 13px}
+}
+@media print{
+  aside,.top,.warn,.noprint,#toast,.foot{display:none!important}
+  body{display:block;background:#fff;color:#222}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:0;padding:8px;margin:8px 0}
+  h2,h3{color:#333}
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Tituladora <span>POH</span><br>Tablas y claves</h1>
+  <p class="sub-brand">Investigación cuantitativa · Zaida Menacho Torres</p>
+  <div class="bar"><div id="prog"></div></div>
+  <nav id="nav" aria-label="Pasos del proyecto"></nav>
+</aside>
+
+<main>
+  <div class="top noprint">
+    <input data-p="name" aria-label="Nombre del proyecto" id="pname" placeholder="Nombre del proyecto">
+    <button class="b" data-a="save">Guardar proyecto</button>
+    <select data-c="load" id="plist" aria-label="Cargar proyecto" style="width:auto;margin-top:0"></select>
+    <button class="s" data-a="new" style="margin-top:0">Nuevo</button>
+  </div>
+  <p class="warn">Todo lo generado es un borrador editable. Valídalo con tu asesor y con tu diseño metodológico.</p>
+  <div id="view"></div>
+  <footer class="foot">
+    <span>Tituladora POH – Tablas y claves · Elaborado por Zaida Menacho Torres</span>
+    <span>Guardado local en navegador</span>
+  </footer>
+</main>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.addEventListener('error',e=>{
+  document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;z-index:99;top:0;left:0;right:0;background:#a33;color:#fff;padding:8px 12px;font:13px monospace">Error: '+e.message+' (línea '+e.lineno+')</div>');
+});
+
+/* ===== Estado ===== */
+const blank=()=>({
+  name:'Mi investigación',v1:'',v2:'',org:'',pob:'',lug:'',anio:2026,scope:'c',infl:false,
+  title:'',alts:[],d1:[{n:'',ind:''}],d2:[{n:'',ind:''}],poh:null,
+  c1:'',o1:'',a1:'',c2:'',o2:'',a2:'',rows:[],items:[],checked:false,
+  likert:['Totalmente en desacuerdo','En desacuerdo','Ni de acuerdo ni en desacuerdo','De acuerdo','Totalmente de acuerdo'],
+  draft:{o:'',dim:'',ind:''},au:'h',refs:''
+});
+let S=blank(),step=0;
+const $=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=s=>(s||'').trim().toLowerCase();
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+const sp=s=>(s||'').split(';').map(x=>x.trim()).filter(Boolean);
+const infl=()=>S.scope==='e'&&S.infl;
+const ctx=()=>`${S.pob||'la población'}${S.org?' de '+S.org:''}, ${S.lug||'el lugar'}, ${S.anio||'2026'}`;
+const dims=k=>S[k].filter(d=>d.n.trim());
+
+const toast=m=>{
+  const t=$('#toast');
+  t.textContent=m;
+  t.style.display='block';
+  clearTimeout(toast._tm);
+  toast._tm=setTimeout(()=>{t.style.display='none'},2300);
+};
+
+function setP(p,v){
+  const k=p.split('.');
+  let o=S;
+  while(k.length>1)o=o[k.shift()];
+  o[k[0]]=v;
+}
+
+/* ===== Reglas metodológicas ===== */
+const AU=[
+  {id:'h',ini:'HS',nom:'Roberto Hernández-Sampieri y Christian Paulina Mendoza Torres',anio:2018,libro:'Metodología de la investigación: las rutas cuantitativa, cualitativa y mixta',def:'Concibe la investigación como una ruta organizada y secuencial: planteamiento, marco teórico, alcance, hipótesis, diseño, muestra, recolección y análisis.',tags:['Ruta cuantitativa','Alcances de investigación','Hipótesis Hi, Ho y Ha','Diseños transeccionales','Correlacional y explicativo'],uso:['Selección del enfoque','Determinación del alcance','Formulación de hipótesis','Selección del diseño','Población y muestra']},
+  {id:'v',ini:'VH',nom:'Alfredo Arístides Vara Horna',anio:2015,libro:'Los 7 pasos para elaborar una tesis',def:'Proceso práctico en siete pasos, con orientación empresarial; aborda diseños exploratorios, descriptivos, explicativos y estudios correlacionales.',tags:['Siete pasos','Investigación empresarial','Descriptivo-correlacional','¿Qué? ¿En quién? ¿Dónde?','Título de investigación'],uso:['Construcción del título','Delimitación del estudio','Identificación del problema','Organización del proyecto','Objetivos y preguntas']},
+  {id:'l',ini:'VB',nom:'Luis Augusto Villanueva Benites',anio:2020,libro:'Diseño del proyecto e informe de investigación: una aplicación a las ciencias empresariales',def:'Distingue tipo y nivel de investigación; desarrolla problema principal y específicos, hipótesis y matriz de consistencia según las dimensiones.',tags:['Problema principal','Hipótesis bivariadas y multivariadas','Diseño transeccional','Matriz de consistencia','Ciencias empresariales'],uso:['Problema principal','Problemas específicos','Derivación de hipótesis','Relación dimensiones-problemas','Matriz de consistencia']},
+  {id:'b',ini:'BT',nom:'César Augusto Bernal Torres',anio:2010,libro:'Metodología de la investigación: administración, economía, humanidades y ciencias sociales (3.ª ed.)',def:'Proceso general de investigación aplicado a ciencias sociales y empresariales: problema, objetivos, hipótesis, operacionalización, población, muestra e instrumentos.',tags:['Pregunta general y específicas','Correlacional y explicativa','Hipótesis alternativa y nula','Investigación seccional','Operacionalización de variables'],uso:['Conceptualización de variables','Operacionalización','Identificación de dimensiones','Población y muestra','Construcción de instrumentos']}
+];
+
+const auN=()=>{const a=AU.find(x=>x.id===S.au)||AU[0];return a.nom+' ('+a.anio+')'};
+const EST=['Académica','Clara y directa','Técnica'];
+
+function mejorar(o){
+  let t=o.trim().replace(/\s+/g,' ').replace(/\.+$/,''),m,w=[];
+  if(m=t.match(/^Soy capaz de (.+?) gracias a(?:l| la| los| las)? (\S+)(?: que recibo)?(?: en mi trabajo)?$/i))
+    return[`El ${m[2]} que recibo me ayuda a desarrollar habilidades para ${m[1]} en mi trabajo.`,['Quita "gracias a", que induce una causa, y mide la percepción de ayuda.','Mantiene un solo indicador y una sola idea.']];
+  if(m=t.match(/^Tengo la disposición gracias a(?:l| la)? (\S+).*motiva/i))
+    return[`El ${m[1]} que recibo fortalece mi disposición para realizar las actividades de mi trabajo.`,['Corrige la redacción incompleta y evita la causa implícita.','Enfoca el ítem en la actitud (disposición).']];
+  const a=t;
+  t=t.replace(/\bme ha ayudado\b/gi,'me ayuda').replace(/\bme han ayudado\b/gi,'me ayudan').replace(/\bentender\b/gi,'comprender');
+  if(/ha ayudado|han ayudado/i.test(a))w.push('Presente: mide la percepción actual, no un hecho pasado.');
+  if(/entender/i.test(a))w.push('"Comprender" es un verbo más preciso en contexto académico.');
+  if(!w.length)w.push('La redacción es adecuada; revisa que mida un solo indicador.');
+  return[t+'.',w];
+}
+
+const flags=t=>{
+  const f=[];
+  if(/\s(y|e|además)\s/i.test(t))f.push('Posible pregunta doble: verifica que mida un solo indicador.');
+  if(t.split(/\s+/).length>25)f.push('Redacción extensa: acórtala.');
+  if(/\b(a veces|bastante|algo|muchas veces|normalmente|adecuad[oa]s?)\b/i.test(t))f.push('Expresión ambigua.');
+  if(/\b(siempre|nunca|excelente|pésim[oa]|obviamente)\b/i.test(t))f.push('Puede inducir la respuesta.');
+  return f;
+};
+
+const meto=()=>`Autor base: ${auN()}. Tipo: básica. Alcance: ${S.scope==='e'?'explicativo':'correlacional'}. Diseño: no experimental, transversal. Población: ${S.pob||'pendiente'}. Técnica: encuesta. Instrumento: cuestionario con escala Likert.`;
+
+/* ===== Tablas (vista, exportación) ===== */
+const ovT=()=>`<table><tr><th>Variable</th><th>Concepto</th><th>Autor y año</th><th>Dimensiones</th><th>Indicadores</th><th>Ítems</th></tr>${S.rows.map(r=>`<tr><td>${E(r.v)}</td><td>${E(r.c)}</td><td>${E(r.a)}</td><td>${E(r.d)}</td><td>${E(r.i)}</td><td>${E(r.t).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`;
+
+const mcT=()=>{
+  const p=S.poh;
+  if(!p)return'<p>Genera primero el POH.</p>';
+  const n=p.esp.length+1;
+  const dn=k=>`<b>${k==='d1'?'V1':'V2'}:</b><br>${dims(k).map(d=>E(d.n)).join('<br>')}`;
+  return`<table><tr><th>Problema</th><th>Objetivos</th><th>Hipótesis</th><th>Variables</th><th>Dimensiones</th><th>Metodología</th></tr>
+  <tr><td><b>General:</b> ${E(p.pg)}</td><td><b>General:</b> ${E(p.og)}</td><td><b>General:</b> ${E(p.hg)}</td>
+  <td rowspan="${n}">V1: ${E(S.v1)}<br>V2: ${E(S.v2)}</td><td rowspan="${n}">${dn('d1')}<br>${dn('d2')}</td><td rowspan="${n}">${E(meto())}</td></tr>
+  ${p.esp.map((e,i)=>`<tr><td><b>Esp. ${i+1}:</b> ${E(e.p)}</td><td>${E(e.o)}</td><td>${E(e.h)}</td></tr>`).join('')}</table>`;
+};
+
+const blk=(t,g,k)=>S.poh?`<h3>${t}</h3><p><b>General:</b> ${E(S.poh[g])}</p><ol>${S.poh.esp.map(e=>`<li>${E(e[k])}</li>`).join('')}</ol>`:'';
+
+const pv=()=>`<h3>Título</h3><p>${E(S.title)}</p>${blk('Problema','pg','p')}${blk('Objetivos','og','o')}${blk('Hipótesis','hg','h')}
+<h3>Operacionalización</h3>${[1,2].map(k=>`<p><b>${E(S['v'+k])}.</b> Definición conceptual: ${E(S['c'+k])} (${E(sp(S['a'+k].replace(/\n/g,';')).join('; '))}). Definición operacional: ${E(S['o'+k])}</p>`).join('')}${ovT()}
+<h3>Matriz de consistencia</h3>${mcT()}
+<h3>Ítems (escala: ${E(S.likert.map((x,i)=>(i+1)+'='+x).join('; '))})</h3><ol>${S.items.map(x=>`<li>${E(x.mej)} <i>(${E(x.dim)}; ${E(x.ind)})</i></li>`).join('')}</ol>${S.refs.trim()?'<h3>Referencias</h3><ul>'+S.refs.split('\n').filter(Boolean).map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>':''}`;
+
+/* ===== Vistas ===== */
+const F=(l,k,t='text')=>`<label>${l}<input type="${t}" data-p="${k}" value="${E(S[k])}"></label>`;
+const T=(l,k,v)=>`<label>${l}<textarea data-p="${k}">${E(v)}</textarea></label>`;
+const V={};
+
+V[1]=()=>`<div class="card"><div class="g">${F('Variable 1 (V1)','v1')}${F('Variable 2 (V2)','v2')}${F('Organización, empresa o rubro','org')}${F('Población de estudio','pob')}${F('Lugar','lug')}${F('Año','anio','number')}
+<label>Alcance<select data-p="scope"><option value="c" ${S.scope==='c'?'selected':''}>Correlacional</option><option value="e" ${S.scope==='e'?'selected':''}>Explicativo</option></select></label></div>
+<label class="ck"><input type="checkbox" data-p="infl" ${S.infl?'checked':''}> Mi diseño permite sustentar influencia o efecto</label>
+<p class="why">Si no lo marcas, un alcance explicativo se redacta como relación, para no afirmar causalidad sin respaldo.</p></div>`;
+
+V[2]=()=>{
+  const t=L(S.title),c=[[S.v1&&S.v2&&t.includes(L(S.v1))&&t.includes(L(S.v2)),'Contiene ambas variables'],[S.pob&&t.includes(L(S.pob)),'Incluye la población'],[S.lug&&t.includes(L(S.lug)),'Incluye el lugar'],[t.includes(String(S.anio)),'Incluye el año']];
+  return`<button class="b" data-a="gen2">Generar</button>
+  ${S.alts.map((a,i)=>`<label class="opt"><input type="radio" name="alt" data-a="pick" data-i="${i}" ${S.title===a?'checked':''}><span><b>${EST[i]}</b><br>${E(a)}</span></label>`).join('')}
+  ${S.title?`<div class="card"><label>Título elegido (editable)<input data-p="title" value="${E(S.title)}"></label><button class="s" data-a="val">Validar título</button>
+  ${c.map(x=>`<div class="${x[0]?'ok':'no'}">${x[0]?'✔':'✖'} ${x[1]}</div>`).join('')}</div>`:''}`;
+};
+
+V[3]=()=>{
+  const p=S.poh;
+  return`<button class="b" data-a="gen3">Generar</button><p class="why">${infl()?'Explicativo: se formula influencia porque confirmaste que el diseño lo permite.':'La redacción pregunta por relación entre variables, no por causa.'} Los específicos salen de las dimensiones de V1 (paso 5).</p>`+(p?
+  `<div class="card">${T('Problema general','poh.pg',p.pg)}${T('Objetivo general','poh.og',p.og)}${T('Hipótesis general','poh.hg',p.hg)}</div>`+
+  p.esp.map((e,i)=>`<div class="card"><b>Específico ${i+1}</b>${T('Problema',`poh.esp.${i}.p`,e.p)}${T('Objetivo',`poh.esp.${i}.o`,e.o)}${T('Hipótesis',`poh.esp.${i}.h`,e.h)}</div>`).join(''):'');
+};
+
+V[4]=()=>['d1','d2'].map(k=>`<div class="card"><h3>Dimensiones de ${E(S[k==='d1'?'v1':'v2'])||(k==='d1'?'V1':'V2')}</h3>${S[k].map((d,i)=>`<div class="row"><label>Dimensión<input data-p="${k}.${i}.n" value="${E(d.n)}"></label><label>Indicadores (separados por punto y coma)<input data-p="${k}.${i}.ind" value="${E(d.ind)}"></label><button class="s" data-a="deld" data-k="${k}" data-i="${i}">Quitar</button></div>`).join('')}<button class="s" data-a="addd" data-k="${k}">Agregar dimensión</button></div>`).join('');
+
+V[5]=()=>`<div class="card"><div class="g">${[1,2].map(k=>`<div>${T('Definición conceptual de '+(S['v'+k]||'V'+k),'c'+k,S['c'+k])}${T('Definición operacional','o'+k,S['o'+k])}${T('Autor y año (uno por línea; solo fuentes verificadas)','a'+k,S['a'+k])}</div>`).join('')}</div>
+<button class="b" data-a="gen5">Generar</button><button class="s" data-a="addr">Agregar fila</button></div>
+<div class="tw"><table><tr><th>Variable</th><th>Concepto</th><th>Autor y año</th><th>Dimensiones</th><th>Indicadores</th><th>Ítems</th><th></th></tr>${S.rows.map((r,i)=>`<tr>${['v','c','a','d','i','t'].map(c=>`<td><textarea data-p="rows.${i}.${c}">${E(r[c])}</textarea></td>`).join('')}<td><button class="s" data-a="delr" data-i="${i}">Quitar</button></td></tr>`).join('')}</table></div>`;
+
+V[6]=()=>`<div class="tw">${mcT()}</div><button class="b noprint" data-a="xlsmc">Descargar matriz</button>`;
+
+V[7]=()=>{
+  const ds=[...dims('d1'),...dims('d2')],dr=S.draft;
+  return`<div class="card">${T('Afirmación o ítem original','draft.o',dr.o)}<div class="g"><label>Dimensión<select data-p="draft.dim">${ds.map(d=>`<option ${dr.dim===d.n?'selected':''}>${E(d.n)}</option>`).join('')}</select></label>
+  <label>Indicador<input list="inds" data-p="draft.ind" value="${E(dr.ind)}"><datalist id="inds">${ds.flatMap(d=>sp(d.ind)).map(i=>`<option value="${E(i)}">`).join('')}</datalist></label></div>
+  <button class="b" data-a="mej">Mejorar</button></div>
+  <details class="card"><summary>Escala Likert (configurable)</summary>${S.likert.map((x,i)=>`<label>${i+1}<input data-p="likert.${i}" value="${E(x)}"></label>`).join('')}</details>`+
+  S.items.map((x,i)=>{
+    const f=flags(x.mej);
+    return`<div class="card"><p><b>Original:</b> ${E(x.orig)}</p><label>Ítem mejorado (editable)<input data-p="items.${i}.mej" value="${E(x.mej)}"></label>
+    <p class="why">${x.just.map(E).join(' ')}</p><p class="why">Dimensión: ${E(x.dim)}. Indicador: ${E(x.ind)||'sin definir'}.</p>${f.map(m=>`<div class="fl">⚠ ${m}</div>`).join('')}<button class="s" data-a="deli" data-i="${i}">Quitar</button></div>`;
+  }).join('');
+};
+
+function sem(){
+  const t=L(S.title),p=S.poh,d1=dims('d1'),d2=dims('d2'),all=[...d1,...d2],R=[],add=(a,l,m,s)=>R.push({a,l,m,s:s||''}),vb=/^[a-záéíóúñ]+(ar|er|ir)\b/i;
+  const mis=[[S.pob,'población'],[S.lug,'lugar'],[S.anio,'año']].filter(x=>!x[0]||!t.includes(L(String(x[0])))).map(x=>x[1]);
+  if(!S.title||!S.v1||!S.v2||!t.includes(L(S.v1))||!t.includes(L(S.v2)))add('Título','r','Falta el título o no contiene ambas variables.','Genéralo en el paso 3.');
+  else if(mis.length)add('Título','y','Falta delimitar: '+mis.join(', ')+'.','Incluye población, lugar y año.');
+  else add('Título','g','Título delimitado, con ambas variables.');
+
+  if(!p){['Problemas','Objetivos','Hipótesis'].forEach(x=>add(x,'r','Aún no formulados.','Genera el POH en el paso 4.'))}
+  else{
+    if(!/^¿.*\?$/.test(p.pg)||!p.esp.length||p.esp.length!==d1.length)add('Problemas','y','El general no es pregunta o no hay un específico por dimensión de V1.','Define dimensiones y regenera el POH.');
+    else add('Problemas','g','Pregunta general y específicos alineados a las dimensiones.');
+    if(!vb.test(p.og)||p.esp.some(e=>!vb.test(e.o)))add('Objetivos','y','Algún objetivo no inicia con verbo en infinitivo.','Reescríbelo con verbo como Determinar o Analizar.');
+    else add('Objetivos','g','Verbos en infinitivo y correspondencia con los problemas.');
+    if(!infl()&&[p.hg,...p.esp.map(e=>e.h)].some(x=>/influen|efecto|caus/i.test(x)))add('Hipótesis','y','Expresa causalidad sin que el diseño lo sustente.','Usa relación o asociación.');
+    else add('Hipótesis','g','Proposiciones comprobables y acordes al alcance.');
+  }
+
+  if(!S.v1||!S.v2)add('Variables','r','Falta definir V1 o V2.','Complétalas en el paso 2.');
+  else if(!S.c1||!S.c2||!S.o1||!S.o2||!S.a1.trim()||!S.a2.trim())add('Variables','y','Faltan definiciones conceptual u operacional, o su autor.','Complétalas en el paso 6 con fuentes verificadas.');
+  else add('Variables','g','Definidas con respaldo bibliográfico.');
+
+  if(!d1.length||!d2.length)add('Dimensiones','r','Alguna variable no tiene dimensiones.','Agrégalas en el paso 5 y sustenta cada una en un autor.');
+  else if(new Set(all.map(d=>L(d.n))).size!==all.length)add('Dimensiones','y','Hay dimensiones repetidas.','Elimina o diferencia los duplicados.');
+  else add('Dimensiones','g','Dimensiones definidas y sin repeticiones.');
+
+  const sin=all.filter(d=>!sp(d.ind).length);
+  if(!all.length)add('Indicadores','r','No hay indicadores.','Agrégalos en el paso 5.');
+  else if(sin.length)add('Indicadores','y','Sin indicadores: '+sin.map(d=>d.n).join(', ')+'.','Asigna al menos un indicador por dimensión.');
+  else add('Indicadores','g','Toda dimensión tiene indicadores.');
+
+  const si=all.filter(d=>!S.items.some(x=>L(x.dim)===L(d.n)));
+  if(!S.items.length)add('Ítems','r','No hay ítems.','Constrúyelos en el paso 8.');
+  else if(si.length||S.items.some(x=>flags(x.mej).length))add('Ítems','y',si.length?'Dimensiones sin ítems: '+si.map(d=>d.n).join(', ')+'.':'Hay ítems con alertas de redacción.','Cubre cada dimensión y corrige las alertas.');
+  else add('Ítems','g','Ítems sin alertas y con cobertura de dimensiones.');
+
+  if(!p||!S.rows.length)add('Matriz','r','Falta POH o tabla de operacionalización.','Genera ambos antes de verificar.');
+  else if(S.rows.some(r=>!r.t))add('Matriz','y','Hay filas de operacionalización sin ítems.','Regenera la tabla tras crear los ítems.');
+  else add('Matriz','g','Correspondencia completa entre elementos.');
+  return R;
+}
+
+function svgM(){
+  const D1=dims('d1'),D2=dims('d2'),n=Math.max(D1.length,D2.length,1),H=Math.max(260,n*76+30),cy=H/2,tr=x=>E(x.length>24?x.slice(0,23)+'…':x);
+  const bx=(D,x,vx,ex)=>D.map((d,i)=>{
+    const y=H/(D.length+1)*(i+1);
+    return`<line x1="${ex}" y1="${y}" x2="${vx}" y2="${cy}" stroke="#756783" stroke-width="1.5" marker-end="url(#ar)"/><rect x="${x}" y="${y-24}" width="170" height="48" rx="10" fill="#f0ebf7" stroke="#b9a5c8"/><text x="${x+85}" y="${y-3}" text-anchor="middle" font-size="12" font-weight="700" fill="#51465f">${tr(d.n)}</text><text x="${x+85}" y="${y+14}" text-anchor="middle" font-size="10" fill="#827785">${sp(d.ind).length} indicador(es)</text>`;
+  }).join('');
+  const vr=(x,t,k)=>`<ellipse cx="${x}" cy="${cy}" rx="80" ry="36" fill="#51465f" stroke="#c99aaa" stroke-width="3"/><text x="${x}" y="${cy-4}" text-anchor="middle" font-size="11" fill="#f3d2de">${k}</text><text x="${x}" y="${cy+12}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${tr(t||k)}</text>`;
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 ${H}" width="100%" font-family="Segoe UI,Arial,sans-serif"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#756783"/></marker></defs>${bx(D1,10,222,180)}${bx(D2,720,678,720)}<line x1="380" y1="${cy}" x2="520" y2="${cy}" stroke="#c99aaa" stroke-width="3" marker-end="url(#ar)"/><text x="450" y="${cy-10}" text-anchor="middle" font-size="12" fill="#51465f">${infl()?'influencia':'relación'}</text>${vr(300,S.v1,'V1')}${vr(600,S.v2,'V2')}</svg>`;
+}
+
+V[8]=()=>`<p class="why">Se actualiza con tus variables y dimensiones (edítalas en el paso 5). Muestra la estructura del modelo, sin resultados estadísticos.</p><div class="card tw" id="mdl">${svgM()}</div><button class="b" data-a="png">Descargar imagen</button>`;
+
+V[9]=()=>`<div class="noprint"><button class="b g1" data-a="ver">Verificar consistencia metodológica</button><button class="s" data-a="copy">Copiar</button><button class="s" data-a="doc">Descargar Word</button><button class="s" data-a="xls">Descargar Excel</button><button class="s" data-a="pdf">Imprimir PDF</button><button class="s" data-a="save">Guardar proyecto</button></div>
+${S.checked?`<div class="card"><h3>Semáforo metodológico</h3>${sem().map(x=>`<div class="sm"><span class="dot d${x.l}"></span><b>${x.a}</b><span>${x.m}${x.l!=='g'?'<br><i>Sugerencia: '+x.s+'</i>':''}</span></div>`).join('')}<p class="why">Verde: coherente. Amarillo: revisar. Rojo: contradicción o información faltante.</p></div>`:''}
+<div class="card" id="pvbox">${pv()}</div>`;
+
+V[0]=()=>`<p class="why">Elige tu autor principal; los otros tres quedan como referencias complementarias.</p><div class="g">${AU.map(a=>`<div class="card au ${S.au===a.id?'sel':''}"><div class="ini">${a.ini}</div><h3>${a.nom}</h3><p class="why">${a.anio} · <i>${a.libro}</i></p><p>${a.def}</p><div>${a.tags.map(t=>`<span class="tg">${t}</span>`).join('')}</div><button class="s" data-a="desg" data-id="${a.id}">Ver desglose del libro</button><button class="${S.au===a.id?'b g1':'s'}" data-a="pau" data-id="${a.id}">${S.au===a.id?'✓ Autor principal':'Elegir como principal'}</button></div>`).join('')}</div><div class="card" style="border-left:4px solid var(--g)"><h3>📚 Biblioteca de libros de investigación científica</h3><p>Consulta los libros y archivos de metodología de la investigación en esta carpeta compartida.</p><a class="b g1" style="display:inline-block;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600;border:1px solid var(--g)" href="https://app.box.com/s/f6p2frnm6recmla3z6xvp5oxjtx4rc39" target="_blank" rel="noopener noreferrer">Abrir biblioteca de libros ↗</a><p class="why">Se abre en una pestaña nueva (Box). Usa estos libros para verificar capítulos y páginas antes de citarlos.</p></div>`;
+
+V[10]=()=>`<div class="card"><h3>Conceptos clave</h3>
+<p><b>Correlacional:</b> mide el grado de relación entre variables; no demuestra causa.</p>
+<p><b>Explicativo:</b> busca explicar por qué ocurre un fenómeno; hablar de influencia exige un diseño que lo sustente.</p>
+<p><b>Operacionalización:</b> traduce una variable abstracta en dimensiones, indicadores e ítems medibles.</p>
+<p><b>Matriz de consistencia:</b> alinea problema, objetivos, hipótesis, variables y metodología.</p>
+<p><b>Ítem Likert:</b> una sola idea, redacción neutra, sin ambigüedad ni doble pregunta.</p></div>
+<div class="card"><h3>Fuentes de consulta</h3><ul>
+<li>Hernández-Sampieri, R. y Mendoza Torres, C. P. (2018). <i>Metodología de la investigación: las rutas cuantitativa, cualitativa y mixta</i>. McGraw-Hill.</li>
+<li>Vara Horna, A. A. (2015). <i>Los 7 pasos para elaborar una tesis</i>. Editorial pendiente de verificación.</li>
+<li>Villanueva Benites, L. A. (2020). <i>Diseño del proyecto e informe de investigación: una aplicación a las ciencias empresariales</i>. Editorial pendiente de verificación.</li>
+<li>Bernal Torres, C. A. (2010). <i>Metodología de la investigación: administración, economía, humanidades y ciencias sociales</i> (3.ª ed.). Pearson Educación.</li></ul>
+<p class="why">Estos cuatro autores son la base metodológica. Complementa con fuentes de 2021 a 2026 que hayas comprobado; no se inventan DOI, editoriales ni páginas.</p>${T('Mis referencias 2021–2026 verificadas (APA 7, una por línea)','refs',S.refs)}</div>`;
+
+/* ===== Navegación y render ===== */
+const ST=['Autor metodológico','Datos','Título','Problema, objetivos e hipótesis','Dimensiones e indicadores','Operacionalización','Matriz de consistencia','Ítems','Modelo gráfico','Verificar y exportar'];
+
+function render(){
+  const dn=[S.au,S.v1&&S.v2&&S.pob&&S.lug,S.title,S.poh,dims('d1').length&&dims('d2').length,S.rows.length,S.poh&&dims('d1').length,S.items.length,dims('d1').length&&dims('d2').length,S.checked].map(Boolean);
+  $('#nav').innerHTML=ST.map((t,i)=>`<button class="${step===i?'on':''}" data-a="go" data-s="${i}"><i>${dn[i]?'✓':i+1}</i>${t}</button>`).join('')+`<button class="${step===10?'on':''}" data-a="go" data-s="10"><i>?</i>Biblioteca</button>`;
+  $('#prog').style.width=dn.filter(Boolean).length/10*100+'%';
+  $('#pname').value=S.name;
+  const keys=(()=>{try{return Object.keys(localStorage)}catch(e){return[]}})().filter(k=>k.startsWith('tpoh:'));
+  $('#plist').innerHTML='<option value="">Cargar proyecto…</option>'+keys.map(k=>`<option>${E(k.slice(5))}</option>`).join('');
+  $('#view').innerHTML=`<div class="fade"><h2>${step<10?'Paso '+(step+1)+'. '+ST[step]:'Biblioteca de referencias'}</h2>`+V[step]()+
+  (step<10?`<div class="noprint">${step>0?'<button class="s" data-a="go" data-s="'+(step-1)+'">Anterior</button>':''}${step<9?'<button class="b" data-a="go" data-s="'+(step+1)+'">Siguiente</button>':''}</div>`:'')+'</div>';
+}
+
+function dl(name,html,mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff<html><head><meta charset="utf-8"><style>table{border-collapse:collapse}td,th{border:1px solid #000;padding:4px;vertical-align:top}</style></head><body>'+html+'</body></html>'],{type:mime}));
+  a.download=name;
+  a.click();
+}
+
+const need=()=>{if(!S.v1||!S.v2){toast('Completa V1 y V2 en el paso 2');return true}};
+
+const A={
+  go:d=>{step=+d.s;render();scrollTo(0,0)},
+  new:()=>{S=blank();step=0;render();toast('Nuevo proyecto creado')},
+  gen2:()=>{
+    if(need())return;
+    const r=infl()?`Influencia de ${L(S.v1)} en ${L(S.v2)}`:`Relación entre ${L(S.v1)} y ${L(S.v2)}`,c=ctx();
+    S.alts=[`${r} en ${c}`,`${cap(L(S.v1))} y ${L(S.v2)} en ${c}`,`Análisis ${infl()?'explicativo':'correlacional'} de ${L(S.v1)} y ${L(S.v2)} en ${c}`];
+    S.title=S.alts[0];
+    render();
+    toast('Títulos generados');
+  },
+  pick:d=>{S.title=S.alts[+d.i];render()},
+  val:()=>{render();toast('Título validado')},
+  gen3:()=>{
+    if(need())return;
+    const a=L(S.v1),b=L(S.v2),c=ctx(),i=infl(),D=dims('d1');
+    S.poh={
+      pg:i?`¿Cuál es la influencia de ${a} en ${b} en ${c}?`:`¿Qué relación existe entre ${a} y ${b} en ${c}?`,
+      og:i?`Determinar la influencia de ${a} en ${b} en ${c}.`:`Determinar la relación entre ${a} y ${b} en ${c}.`,
+      hg:i?`${cap(a)} influye significativamente en ${b} en ${c}.`:`Existe relación significativa entre ${a} y ${b} en ${c}.`,
+      esp:D.map(d=>{
+        const x=`la dimensión ${L(d.n)} de ${a}`;
+        return{
+          p:i?`¿Cuál es la influencia de ${x} en ${b}?`:`¿Qué relación existe entre ${x} y ${b}?`,
+          o:i?`Determinar la influencia de ${x} en ${b}.`:`Determinar la relación entre ${x} y ${b}.`,
+          h:i?`${cap(x)} influye significativamente en ${b}.`:`Existe relación significativa entre ${x} y ${b}.`
+        };
+      })
+    };
+    render();
+    toast(D.length?'POH generado':'POH general listo; agrega dimensiones para específicos');
+  },
+  addd:d=>{S[d.k].push({n:'',ind:''});render()},
+  deld:d=>{if(S[d.k].length>1){S[d.k].splice(+d.i,1);render()}},
+  gen5:()=>{
+    S.rows=[];
+    [1,2].forEach(k=>dims('d'+k).forEach(d=>S.rows.push({
+      v:S['v'+k],c:S['c'+k],a:S['a'+k].split('\n').filter(Boolean).join('; '),
+      d:d.n,i:d.ind,t:S.items.filter(x=>L(x.dim)===L(d.n)).map(x=>x.mej).join('\n')
+    })));
+    render();
+    toast(S.rows.length?'Tabla de operacionalización generada':'Define dimensiones primero');
+  },
+  addr:()=>{S.rows.push({v:'',c:'',a:'',d:'',i:'',t:''});render()},
+  delr:d=>{S.rows.splice(+d.i,1);render()},
+  mej:()=>{
+    const dr=S.draft;
+    if(!dr.o.trim()){toast('Escribe una afirmación');return}
+    const[m,j]=mejorar(dr.o);
+    S.items.push({orig:dr.o.trim(),mej:m,just:j,dim:dr.dim||(dims('d1')[0]||dims('d2')[0]||{n:''}).n,ind:dr.ind});
+    dr.o='';
+    render();
+    toast('Ítem mejorado y agregado');
+  },
+  deli:d=>{S.items.splice(+d.i,1);render()},
+  ver:()=>{S.checked=true;render();toast('Consistencia verificada')},
+  copy:()=>{
+    const d=document.createElement('div');
+    d.style.cssText='position:fixed;left:-9999px';
+    d.innerHTML=pv();
+    document.body.append(d);
+    const t=d.innerText;
+    d.remove();
+    navigator.clipboard.writeText(t).then(()=>toast('Copiado al portapapeles'),()=>toast('No se pudo copiar'));
+  },
+  doc:()=>{dl('investigacion.doc',pv(),'application/msword');toast('Descargando Word')},
+  xls:()=>{dl('tablas.xls','<h3>Operacionalización</h3>'+ovT()+'<h3>Matriz de consistencia</h3>'+mcT(),'application/vnd.ms-excel');toast('Descargando Excel')},
+  xlsmc:()=>{dl('matriz-consistencia.xls',mcT(),'application/vnd.ms-excel');toast('Descargando matriz')},
+  pdf:()=>{step=9;render();print()},
+  save:()=>{
+    try{
+      const key='tpoh:'+(S.name.trim()||'Proyecto sin nombre');
+      localStorage.setItem(key,JSON.stringify(S));
+      toast('Proyecto guardado');
+      render();
+    }catch(e){toast('No se pudo guardar')}
+  },
+  pau:d=>{S.au=d.id;render();toast('Autor principal actualizado')},
+  cls:()=>$('#dlg').close(),
+  desg:d=>{
+    const a=AU.find(x=>x.id===d.id)||AU[0],P='Referencia pendiente de verificación';
+    $('#dlg').innerHTML=`<h3>${E(a.nom)} (${E(a.anio)})</h3><p><i>${E(a.libro)}</i></p><h4>Capítulos</h4><p>${P}</p><h4>Temas principales</h4><ul>${a.tags.map(t=>`<li>${E(t)}</li>`).join('')}</ul><h4>Conceptos metodológicos</h4><p>${E(a.def)}</p><h4>Páginas de referencia verificadas</h4><p>${P}</p><h4>Aplicación en el sistema</h4><ul>${a.uso.map(t=>`<li>${E(t)}</li>`).join('')}</ul><button class="b" data-a="cls">Cerrar</button>`;
+    $('#dlg').showModal();
+  },
+  png:()=>{
+    const v=$('#mdl svg');
+    if(!v){toast('No hay modelo gráfico para exportar');return}
+    const xml=new XMLSerializer().serializeToString(v);
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      c.width=1200;
+      c.height=Math.round(1200*(v.viewBox.baseVal.height/v.viewBox.baseVal.width));
+      const ctx2d=c.getContext('2d');
+      ctx2d.fillStyle='#ffffff';
+      ctx2d.fillRect(0,0,c.width,c.height);
+      ctx2d.drawImage(img,0,0,c.width,c.height);
+      const a=document.createElement('a');
+      a.download='modelo-grafico.png';
+      a.href=c.toDataURL('image/png');
+      a.click();
+      toast('Imagen PNG descargada');
+    };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+  }
+};
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el)return;
+  const act=A[el.dataset.a];
+  if(act)act(el.dataset);
+});
+
+document.addEventListener('input',e=>{
+  const p=e.target.dataset.p;
+  if(!p)return;
+  setP(p,e.target.type==='checkbox'?e.target.checked:e.target.value);
+  if(p==='scope'||p==='infl'){render()}
+});
+
+document.addEventListener('change',e=>{
+  if(e.target.id==='plist'&&e.target.value){
+    try{
+      const raw=localStorage.getItem('tpoh:'+e.target.value);
+      if(raw){
+        S=Object.assign(blank(),JSON.parse(raw));
+        render();
+        toast('Proyecto cargado');
+      }
+    }catch(err){toast('No se pudo cargar el proyecto')}
+  }else if(e.target.dataset.p){
+    setP(e.target.dataset.p,e.target.type==='checkbox'?e.target.checked:e.target.value);
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
+```[cite: 1]
+
+<ElicitationsGroup message="¿Qué deseas ajustar o añadir ahora en este código HTML?">
+  <Elicitation label="Agregar generador PLS-SEM (VI, M, VD)" query="Integra al código HTML pastel un generador de títulos y modelos con variable independiente (VI), constructo mediador (M) y variable dependiente (VD)."/>
+  <Elicitation label="Incluir autor, asesor y UNASAM al exportar" query="Agrega al código HTML pastel campos para autor, asesor y Escuela Profesional de Administración UNASAM en las exportaciones."/>
+</ElicitationsGroup>
